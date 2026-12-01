@@ -37,7 +37,6 @@ with days_count as(
 	order_date - lag(order_date) over (partition by customer_id order by order_date, order_id) as days_since_prev
 	from orders
 	where status = 'completed'
-	group by  order_date, order_id
 )
 select ROUND(AVG(days_since_prev),1) as avg_days_since_prev
 from days_count;
@@ -53,7 +52,6 @@ with days_count as(
 	order_date - lag(order_date) over (partition by customer_id order by order_date, order_id) as days_since_prev
 	from orders 
 	where status = 'completed'
-	group by customer_id,order_date, order_id
 )
 select count(distinct customer_id) as customers_count
 from days_count
