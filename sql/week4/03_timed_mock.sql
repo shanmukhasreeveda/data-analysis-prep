@@ -2,30 +2,29 @@
 /*Q1 · Lapsed customers.
 "How many customers who bought from us in 2025 haven't completed an order in the last 90 days?"*/
 
--- PATTERN: conditional counting
--- GRAIN:    one row per customer
--- FILTERS:  customers who bought from us in 2025 haven't completed an order in the last 90 days
--- MEASURES: count of customers who bought from us in 2025 haven't completed an order in the last 90 days
--- TIME: 7 mins
+-- PATTERN:  1. Anti-join ("bought in 2025" EXISTS + "nothing in last 90 days" NOT EXISTS)
+-- GRAIN:    one row per customer → then a count
+-- FILTERS:  completed orders only
+-- MEASURES: count of customers matching both conditions
+-- Assumption: "today" = 2026-10-31, so the last 90 days start on 2026-08-02
 
-
-	with active_customers as(
-	select customer_id,
-	count(*) filter (where order_date >= '2025-01-01' and order_date<'2026-01-01') as orders_2025,
-	MAX(order_date) as last_completed_order
-	from orders
-	where status = 'completed' 
-	group by customer_id
-	),
-	cutoff as(
-		select (MAX(order_date) - interval '90 days')::date as cutoff_date
-		from orders
-		where status = 'completed'  
-	)
-	select count(*) as lapsed_2025_customers
-	from active_customers ac
-	cross join cutoff c
-	where ac.orders_2025 >=1 and ac.last_completed_order < c.cutoff_date;
+SELECT COUNT(*) AS lapsed_2025_customers
+FROM customers c
+WHERE EXISTS (                                   -- bought in 2025
+        SELECT 1
+        FROM orders o
+        WHERE o.customer_id = c.customer_id
+          AND o.status = 'completed'
+          AND o.order_date >= '2025-01-01'
+          AND o.order_date <  '2026-01-01'
+      )
+  AND NOT EXISTS (                               -- nothing completed in the last 90 days
+        SELECT 1
+        FROM orders o
+        WHERE o.customer_id = c.customer_id
+          AND o.status = 'completed'
+          AND o.order_date >= DATE '2026-10-31' - 90
+      );
 	 
 -- RESULT: There are 12 customers.
 	
@@ -48,7 +47,7 @@ where order_date >= '2026-01-01' and order_date < '2026-11-01'
 group by month
 order by order_pct desc;
 
--- RESULT: 21.4% of orders ended up cancelled or refunded in January 2026,and then Maech with 20 %
+-- RESULT: 21.4% of orders ended up cancelled or refunded in January 2026,and then May with 20 %
 
 /*Q3 · Coffee loyalists.
 "Among customers with at least 2 completed orders, how many included a Coffee product in every completed order?"*/
