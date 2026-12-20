@@ -35,7 +35,7 @@ WITH ranking_orders AS (               -- helper: completed orders per paying cu
     FROM orders
     WHERE status = 'completed'
 ),
-customer_summary AS (                  -- Part 1 + 2: one row per step, stacked
+customer_summary AS (                  -- one row per paying customer: first channel + order count
     SELECT customer_id,
            MAX(channel) FILTER (WHERE rnk = 1) AS first_channel,
            COUNT(*) AS completed_orders
@@ -43,8 +43,8 @@ customer_summary AS (                  -- Part 1 + 2: one row per step, stacked
     GROUP BY customer_id
 )
 SELECT first_channel,
-       COUNT(*) FILTER (WHERE completed_orders >= 2) AS step_4_customers, -- 2+ completed orders
-       COUNT(*) AS step_3_customers, -- Completed an order
+       COUNT(*) FILTER (WHERE completed_orders >= 2) AS repeat_customers, -- 2+ completed orders
+       COUNT(*) AS paying_customers, -- 1+ completed orders
        ROUND(100.0 * COUNT(*) FILTER (WHERE completed_orders >= 2) / NULLIF(COUNT(*), 0), 1) AS repeat_rate_pct
 FROM customer_summary
 GROUP BY first_channel

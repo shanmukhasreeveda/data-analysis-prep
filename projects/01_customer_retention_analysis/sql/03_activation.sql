@@ -7,7 +7,7 @@
 -- Data: all 60 customers; completed orders only; "within 90 days" = before day 90 after signup.
 
 
-WITH customer_activatiON AS(
+WITH customer_activation AS(
 	SELECT c.customer_id,
 	DATE_TRUNC('QUARTER',c.signup_date)::DATE AS cohort_signup,
 	MAX(
@@ -15,16 +15,16 @@ WITH customer_activatiON AS(
 			WHEN o.order_id IS NOT NULL THEN 1
 			ELSE 0
 		END
-	) AS activatiON_id
+	) AS is_activated
 	FROM customers c
 	LEFT JOIN orders o ON o.customer_id  = c.customer_id AND o.status = 'completed'
 	AND o.order_date >= c.signup_date AND o.order_date < (c.signup_date + interval '90 days') 
 	GROUP BY c.customer_id
 )
-SELECT cohort_signup, SUM(activatiON_id) AS active_signup,
+SELECT cohort_signup, SUM(is_activated) AS active_signup,
 COUNT(*) AS total_signup,
-round(100.0 *  SUM(activatiON_id)/NULLIF(COUNT(*),0),1) AS active_pct
-FROM customer_activatiON
+round(100.0 *  SUM(is_activated)/NULLIF(COUNT(*),0),1) AS active_pct
+FROM customer_activation
 GROUP BY cohort_signup
 ORDER BY cohort_signup ASC;
 
