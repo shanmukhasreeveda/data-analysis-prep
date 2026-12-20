@@ -43,7 +43,7 @@ Since 2025-Q4, at least two-thirds of each quarter's sign-ups completed an order
 ---
 
 ## Recommendations (to test)
-- **Second-order campaign:** target new customers within roughly 60 days of their first order, where a quarter of them are lost.
+- **Second-order campaign:** a quarter of paying customers never order again, and returning customers take 83 days on average to come back, so follow up with new customers well before that point.
 - **Investigate the 2025-Q4 cohort:** find out why the holiday-season starters were slow to return.
 - **Protect top customers:** a loyalty or VIP programme for the top quartile, since revenue depends heavily on them.
 - **Look into the web experience:** check whether something in the web journey could be copied for app and store customers.

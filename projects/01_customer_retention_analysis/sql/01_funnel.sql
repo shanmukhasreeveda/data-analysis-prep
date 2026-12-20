@@ -48,5 +48,5 @@ FROM funnel
 ORDER BY step;
 
 -- Result: 60 → 54 → 54 → 40 → 26
--- Insight: the biggest drop is from the 1st to the 2nd completed order (74.1%);
---          about a quarter of paying customers never return.
+-- Insight: 14 of 54 paying customers (26%) never place a second completed order.
+--          The 2+ → 5+ step converts at 65%, the same 14-customer drop in absolute terms.
